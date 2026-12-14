@@ -1,25 +1,12 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { createApp } = require('../dist/app');
+const { fixture } = require('./http.cjs');
 
 const at = time => `2030-01-10T${time}:00Z`;
 const slot = { room: 'blue-room', start: at('09:00'), end: at('10:00') };
 
 async function setup(t) {
-  const app = await createApp();
-  t.after(() => app.close());
-  await app.listen(0, '127.0.0.1');
-  const url = (await app.getUrl()) + '/bookings';
-
-  return {
-    reserve: body => fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    }),
-    list: (query = '') => fetch(url + query),
-    cancel: id => fetch(url + '/' + id, { method: 'DELETE' }),
-  };
+  return (await fixture(t).start()).alice;
 }
 
 test('parallel requests for a room and slot create exactly one booking', async t => {
@@ -73,7 +60,7 @@ test('cancel frees the slot and a second cancellation returns 404', async t => {
 test('rejects malformed slots without modifying the ledger', async t => {
   const api = await setup(t);
   for (const body of [
-    {}, [], { ...slot, extra: true }, { ...slot, room: 'blue room' },
+    {}, [], { ...slot, extra: true }, { ...slot, owner: 'bob' }, { ...slot, room: 'blue room' },
     { ...slot, room: 1 }, { ...slot, room: 'a'.repeat(65) },
     { ...slot, end: slot.start }, { ...slot, end: at('08:00') },
     { ...slot, start: '2030-01-10T09:00:00' }, { ...slot, end: '2030-02-30T10:00:00Z' },
