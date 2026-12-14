@@ -1,0 +1,23 @@
+{
+  "name": "slotledger",
+  "version": "0.1.0",
+  "description": "Local meeting room booking API with conflict detection",
+  "private": true,
+  "engines": { "node": ">=22.14.0" },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "test": "npm run build && node --test test/*.test.cjs"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.1.27",
+    "@nestjs/core": "^11.1.27",
+    "@nestjs/platform-express": "^11.1.27",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "~5.9.3"
+  }
+}
